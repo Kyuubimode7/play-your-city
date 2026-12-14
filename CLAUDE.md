@@ -73,6 +73,7 @@ A voxel world for the web, built from a Rhino model (`gameworld.3dm`). It runs a
 
 ## Phone mode
 - Detected in `main.js` (`PHONE`): touch-only screens (`(hover: none) and (pointer: coarse)` or `userAgentData.mobile`). Force with `?phone=1` / `?phone=0`.
+- Fullscreen view (header button, F key; all devices): `body.fs` hides every bar and panel and shows only a ✕ (`#fsExit`, top right) to leave; it also asks for real browser fullscreen where supported (not iPhone Safari). Esc or leaving browser fullscreen exits it.
 - View only: the editor is disabled and `body.phone` hides the hotbar, undo/redo and the Saves dropdown (title, plan view, Views, rain slider and settings stay). Pixel ratio capped at 1.5 (2 on desktop), no antialiasing, sim speed starts at 3×.
 - Keep per-pixel shader work cheap (the sky once made the app lag): sky/ground noise is a precomputed 256² texture, one read per pixel, and the sky is rendered at 1/4 resolution into a render target used as `scene.background` (`env.renderSky` before each frame). The satellite is scaled down to 4096 px at load (phone texture limit).
 

@@ -68,6 +68,12 @@
     body.phone #title { font-size: 20px; }
     body.phone #bottombar { height: 64px; justify-content: flex-end; }
     body.phone #rain { width: 150px; }
+    /* fullscreen view: only the model and a close cross */
+    #fsBtn { width: 38px; height: 34px; padding: 4px; }
+    #fsExit { display: none; position: fixed; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); z-index: 50;
+      width: 44px; height: 44px; padding: 0; font-size: 22px; line-height: 1; opacity: .85; }
+    body.fs .mcbar, body.fs #slotLabel, body.fs .drop { display: none !important; }
+    body.fs #fsExit { display: block; }
   </style>
 </head>
 <body>
@@ -75,6 +81,9 @@
   <header id="topbar" class="mcbar">
     <div id="title">PLAY YOUR CITY</div>
     <div id="topRight">
+    <button id="fsBtn" class="mcbtn icon" title="Fullscreen view (F)">
+      <svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#fff" d="M1 1h5v2H3v3H1zM10 1h5v5h-2V3h-3zM1 10h2v3h3v2H1zM13 10h2v5h-5v-2h3z"/></svg>
+    </button>
     <button id="planBtn" class="mcbtn icon" title="Plan view (P)">
       <svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#e0e0e0" d="M1 1h14v14H1z"/><path fill="#6fae4a" d="M2 2h5v5H2z"/><path fill="#8a6a43" d="M9 2h5v3H9z"/><path fill="#9a9a9a" d="M2 8h12v2H2zM7 2h2v12H7z"/><path fill="#c9c2b0" d="M9 11h5v3H9zM10 6h4v2h-4z"/><path fill="#5aa0ff" d="M3 11h3v3H3z"/></svg>
     </button>
@@ -129,5 +138,6 @@
     </div>
   </footer>
   <script type="module" src="/src/main.js"></script>
+  <button id="fsExit" class="mcbtn" title="Exit fullscreen (Esc)" aria-label="Exit fullscreen">✕</button>
 </body>
 </html>

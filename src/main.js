@@ -478,6 +478,24 @@ function setPlan(on, keepPose = false) {
 planBtn.onclick = e => { e.stopPropagation(); setPlan(!plan); };
 if (savedCam?.plan) { fitOrtho(savedCam.half); ortho.zoom = 1; setPlan(true, true); }
 
+// ---------- fullscreen view: just the model, plus a cross to leave ----------
+// Uses the browser's real fullscreen where it exists (not on iPhone Safari); the UI is hidden either way.
+function setFullscreen(on) {
+  document.body.classList.toggle('fs', on);
+  const el = document.documentElement;
+  if (on && !document.fullscreenElement) el.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
+  if (!on && document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  dispatchEvent(new Event('resize'));
+}
+document.getElementById('fsBtn').onclick = () => setFullscreen(true);
+document.getElementById('fsExit').onclick = () => setFullscreen(false);
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('fs')) setFullscreen(false); });
+addEventListener('keydown', e => {
+  if (e.target.closest?.('input')) return;
+  if (e.key === 'f' || e.key === 'F') setFullscreen(!document.body.classList.contains('fs'));
+  else if (e.key === 'Escape' && document.body.classList.contains('fs')) setFullscreen(false);
+});
+
 // ---------- saved camera views (saves/views.json, 5 slots) ----------
 const viewSlots = document.getElementById('viewSlots'), viewMsg = document.getElementById('viewMsg');
 async function refreshViews() {
