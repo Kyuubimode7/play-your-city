@@ -209,6 +209,7 @@ const label = () => {
   document.getElementById('rainVal').textContent = raining ? `${ui.rain.value} mm/h` : 'no rain';
   document.getElementById('speedVal').textContent = `${ui.speed.value}×`;
 };
+ui.rain.value = 50; // start raining at 50 mm/h (set here too: browsers can restore an old slider value on reload)
 ui.rain.oninput = ui.speed.oninput = label;
 ui.rain.onchange = ui.speed.onchange = label;
 label();
