@@ -1,0 +1,25 @@
+{
+  "note": "Satellite surface from Rhino (object 'satellite', layer '999999. google img'). Rhino coordinates. The image maps over the untrimmed (rotated) surface, given by its corners: origin = image (0,0), uEnd = (1,0), vEnd = (0,1). Only 'visibleRect' (the trimmed face) is shown.",
+  "image": "satellite.jpg",
+  "z": 4.571767330169678,
+  "visibleRect": {
+    "minX": 1992.2684326171875,
+    "minY": -6.848388780223615,
+    "maxX": 2421.46533203125,
+    "maxY": 422.3483887802228
+  },
+  "imageCorners": {
+    "origin": [
+      1961.71,
+      -425.705
+    ],
+    "uEnd": [
+      2411.366,
+      -436.032
+    ],
+    "vEnd": [
+      1982.929,
+      498.223
+    ]
+  }
+}

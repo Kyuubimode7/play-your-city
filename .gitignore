@@ -1,0 +1,8 @@
+node_modules/
+dist/
+# Rhino files are too big for GitHub (over 100 MB)
+*.3dm
+*.3dmbak
+*.rhl
+# default-world backups made by "Set as default"
+public/voxels/backup/

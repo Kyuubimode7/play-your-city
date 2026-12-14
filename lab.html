@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Play Your City – lab</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe7ee; font: 13px system-ui, sans-serif; }
+    #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+    /* ---------- Minecraft-style chrome (same as the game's footer) ---------- */
+    .mcbtn, .mcpanel, #rainVal, #recMsg { font-family: 'Courier New', ui-monospace, monospace; font-weight: bold; }
+    .mcbar { position: absolute; left: 0; right: 0; z-index: 5; display: flex; align-items: center; box-sizing: border-box; padding: 0 12px;
+      background: #2f2f2f; user-select: none; }
+    #bottombar { bottom: 0; height: 80px; justify-content: space-between; gap: 12px; border-top: 3px solid #000; box-shadow: inset 0 3px #ffffff22; }
+    .mcbtn { background: #8b8b8b; color: #fff; font-size: 14px; padding: 6px 12px; border: 2px solid #000; border-radius: 0; cursor: pointer;
+      box-shadow: inset 2px 2px #c6c6c6, inset -2px -2px #555; text-shadow: 2px 2px #3f3f3f; white-space: nowrap; }
+    .mcbtn:hover { background: #7d8bc8; box-shadow: inset 2px 2px #b4bff0, inset -2px -2px #48548a; }
+    .mcbtn:active { box-shadow: inset -2px -2px #c6c6c6, inset 2px 2px #555; }
+    .mcbtn.on { background: #5d9e3a; box-shadow: inset 2px 2px #8fd16a, inset -2px -2px #355e1f; }
+    .mcbtn.icon { width: 44px; height: 44px; padding: 6px; }
+    .mcbtn.icon svg { width: 100%; height: 100%; display: block; }
+    .mcpanel { background: #c6c6c6; color: #3f3f3f; border: 2px solid #000; box-shadow: inset 3px 3px #fff, inset -3px -3px #555; padding: 12px 14px; font-size: 13px; }
+    .panelTitle { font-size: 15px; margin-bottom: 8px; }
+    .dropWrap { position: relative; }
+    .drop { position: absolute; right: 0; bottom: calc(100% + 14px); z-index: 20; min-width: 320px; }
+    .drop label { display: flex; align-items: center; gap: 8px; margin: 5px 0; }
+    .drop label .mcslider { flex: 1; }
+    .row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .hint { margin-top: 10px; font: 11px system-ui, sans-serif; color: #3f3f3f; max-width: 300px; }
+    .mcslider { -webkit-appearance: none; appearance: none; height: 24px; background: linear-gradient(to right, #3f7fdc 0 var(--fill, 0%), #2a2a2a var(--fill, 0%)); border: 2px solid #000; box-shadow: inset 2px 2px #111, inset -2px -2px #555; margin: 0; cursor: pointer; }
+    .mcslider::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 28px; background: #8b8b8b; border: 2px solid #000; box-shadow: inset 2px 2px #c6c6c6, inset -2px -2px #555; }
+    .mcslider::-moz-range-thumb { width: 10px; height: 24px; background: #8b8b8b; border: 2px solid #000; border-radius: 0; box-shadow: inset 2px 2px #c6c6c6, inset -2px -2px #555; }
+    /* left: plate buttons in a hotbar-like tray */
+    #plates { display: flex; gap: 4px; padding: 5px; background: rgba(0,0,0,.55); border: 2px solid #000; }
+    #plates .mcbtn { font-size: 13px; padding: 8px 10px; }
+    /* centre: record */
+    #recWrap { position: relative; display: flex; margin-right: 8px; flex-direction: column; align-items: center; gap: 4px; }
+    #rec { font-size: 15px; padding: 8px 18px; }
+    #rec.rec { background: #c83a32; box-shadow: inset 2px 2px #f08a82, inset -2px -2px #7a1f1a; }
+    #recMsg { position: absolute; bottom: calc(100% + 10px); right: 0; color: #fff; font-size: 11px; text-shadow: 2px 2px #3f3f3f; min-height: 1em; white-space: nowrap; }
+    /* right: rain slider + settings */
+    #rainCtl { display: flex; align-items: center; gap: 10px; }
+    #rain { width: 180px; }
+    .rainIcon { width: 36px; height: 36px; image-rendering: pixelated; filter: drop-shadow(2px 2px 0 #0008); }
+    .sliderBox { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    #rainVal { color: #fff; font-size: 13px; text-shadow: 2px 2px #3f3f3f; }
+    body.hideUi #bottombar { display: none; }
+  </style>
+</head>
+<body>
+  <canvas id="view"></canvas>
+  <footer id="bottombar" class="mcbar">
+    <div id="plates"><button id="viewAll" class="mcbtn" title="Frame all plates (0)">All</button></div>
+    <div id="rainCtl">
+      <div id="recWrap">
+        <button id="rec" class="mcbtn" title="Record the 3D view to a video file (R)">● Record</button>
+        <div id="recMsg"></div>
+      </div>
+      <div class="dropWrap">
+        <button id="settingsBtn" class="mcbtn icon" title="Settings">
+          <svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#e0e0e0" d="M7 1h2v2H7zM7 13h2v2H7zM1 7h2v2H1zM13 7h2v2h-2zM3 3h2v2H3zM11 3h2v2h-2zM3 11h2v2H3zM11 11h2v2h-2zM5 3h6v1H5zM5 12h6v1H5zM3 5h1v6H3zM12 5h1v6h-1zM4 4h8v8H4z"/><path fill="#7a7a7a" d="M6 6h4v4H6z"/><path fill="#4a4a4a" d="M7 7h2v2H7z"/></svg>
+        </button>
+        <div id="settingsPanel" class="mcpanel drop" style="display:none">
+          <div class="panelTitle">Settings</div>
+          <label>Sim speed <input id="speed" class="mcslider" type="range" min="1" max="40" value="10" /> <span id="speedVal"></span></label>
+          <label title="Standing water drying up once the rain stops (exaggerated so it shows in a recording)">Evaporation <input id="evap" class="mcslider" type="range" min="0" max="100" value="40" /> <span id="evapVal"></span></label>
+          <div class="row">
+            <button id="reset" class="mcbtn" title="Clear all water">Reset water</button>
+            <button id="labels" class="mcbtn">Labels: OFF</button>
+            <button id="outline" class="mcbtn">Outline: ON</button>
+            <button id="drops" class="mcbtn">Raindrops: ON</button>
+            <button id="rainSliderBtn" class="mcbtn" title="The rain slider drawn under the plates">Rain slider: ON</button>
+          </div>
+          <div class="hint">Drag the rain slider under the plates (it shows in recordings). Keys: 0 all plates · 1–4 one plate · R record · H hide this bar. Drag to orbit, wheel to zoom. Recordings are cropped to the plates and the rain slider.</div>
+        </div>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="/src/lab.js"></script>
+</body>
+</html>

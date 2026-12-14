@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#e9e9e6"/><line x1="0" y1="0" x2="0" y2="8" stroke="#3a4046" stroke-width="2"/>
+    </pattern>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d9466b"/></marker>
+    <marker id="arg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c9c9c9"/></marker>
+    <marker id="arb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f6fb8"/></marker>
+    <style>
+      .cell { fill: #f6f6f4; stroke: #3a4046; stroke-width: 2; }
+      .h { font-size: 15px; fill: #3a4046; text-anchor: middle; }
+      .s { font-size: 13px; fill: #d9466b; font-weight: bold; text-anchor: middle; }
+      .t { font-size: 22px; font-weight: bold; fill: #22282c; }
+      .c { font-size: 15px; fill: #4a5258; }
+    </style>
+  </defs>
+  <rect width="1200" height="620" fill="#ffffff"/>
+
+  <!-- ===== 1. look at the 8 neighbours ===== -->
+  <text x="60" y="50" class="t">1. Compare the 8 neighbours</text>
+  <text x="60" y="76" class="c">Numbers: height of each neighbour (ground + water) relative to the centre cell, in m.</text>
+  <g transform="translate(110,110)">
+    <!-- cells: 120 px each -->
+    <rect class="cell" x="0" y="0" width="120" height="120"/><rect class="cell" x="120" y="0" width="120" height="120"/><rect x="240" y="0" width="120" height="120" fill="url(#hatch)" stroke="#3a4046" stroke-width="2"/>
+    <rect class="cell" x="0" y="120" width="120" height="120"/><rect class="cell" x="120" y="120" width="120" height="120" style="fill:#7fc4dc"/><rect x="240" y="120" width="120" height="120" fill="url(#hatch)" stroke="#3a4046" stroke-width="2"/>
+    <rect class="cell" x="0" y="240" width="120" height="120"/><rect class="cell" x="120" y="240" width="120" height="120"/><rect class="cell" x="240" y="240" width="120" height="120"/>
+    <!-- height of each neighbour relative to the centre cell (m) -->
+    <text class="h" x="60" y="30" style="font-size:20px">+0.4</text><text class="h" x="180" y="30" style="font-size:20px">+0.2</text><text class="h" x="300" y="30" style="font-size:20px;font-weight:bold">+2.0</text>
+    <text class="h" x="40" y="150" style="font-size:20px">−0.1</text><text class="h" x="215" y="142" style="font-size:18px;font-weight:bold">0</text><text class="h" x="300" y="150" style="font-size:20px;font-weight:bold">+2.0</text>
+    <text class="h" x="60" y="345" style="font-size:20px">−0.4</text><text class="h" x="180" y="345" style="font-size:20px;font-weight:bold">−0.5 ★</text><text class="h" x="300" y="345" style="font-size:20px">−0.7</text>
+    <!-- uphill: grey, no flow -->
+    <line x1="165" y1="165" x2="85" y2="85" stroke="#c9c9c9" stroke-width="3" marker-end="url(#arg)"/>
+    <line x1="180" y1="160" x2="180" y2="75" stroke="#c9c9c9" stroke-width="3" marker-end="url(#arg)"/>
+    <!-- downhill candidates -->
+    <line x1="160" y1="180" x2="75" y2="180" stroke="#d9466b" stroke-width="3" marker-end="url(#ar)"/>
+    <line x1="165" y1="195" x2="85" y2="275" stroke="#d9466b" stroke-width="3" marker-end="url(#ar)"/>
+    <line x1="180" y1="200" x2="180" y2="285" stroke="#d9466b" stroke-width="5" marker-end="url(#ar)"/>
+    <line x1="195" y1="195" x2="275" y2="275" stroke="#d9466b" stroke-width="3" marker-end="url(#ar)"/>
+  </g>
+  <text x="110" y="500" class="c">Grey: higher, no flow. Hatched walls (+2.0) block the water.</text>
+  <text x="110" y="522" class="c">★ steepest slope (drop ÷ distance) wins: −0.5 over 1 m = 0.50</text>
+  <text x="110" y="544" class="c">beats −0.7 over the 1.41 m diagonal = 0.49.</text>
+
+  <!-- arrow between panels -->
+  <line x1="545" y1="290" x2="640" y2="290" stroke="#d9466b" stroke-width="4" marker-end="url(#ar)"/>
+
+  <!-- ===== 2. water moves to the steepest one ===== -->
+  <text x="680" y="50" class="t">2. Water moves to the steepest one</text>
+  <text x="680" y="76" class="c">Only one direction per cell, every 2 s step: the "D8" rule.</text>
+  <g transform="translate(730,110)">
+    <rect class="cell" x="0" y="0" width="120" height="120"/><rect class="cell" x="120" y="0" width="120" height="120"/><rect x="240" y="0" width="120" height="120" fill="url(#hatch)" stroke="#3a4046" stroke-width="2"/>
+    <rect class="cell" x="0" y="120" width="120" height="120"/><rect class="cell" x="120" y="120" width="120" height="120" style="fill:#b9e0ed"/><rect x="240" y="120" width="120" height="120" fill="url(#hatch)" stroke="#3a4046" stroke-width="2"/>
+    <rect class="cell" x="0" y="240" width="120" height="120"/><rect class="cell" x="120" y="240" width="120" height="120" style="fill:#7fc4dc"/><rect class="cell" x="240" y="240" width="120" height="120"/>
+    <line x1="180" y1="170" x2="180" y2="290" stroke="#1f6fb8" stroke-width="7" marker-end="url(#arb)"/>
+    <text class="h" x="180" y="145">gives up to</text>
+    <text class="h" x="180" y="162">half the drop</text>
+    <text class="h" x="180" y="345" style="font-weight:bold">receives</text>
+  </g>
+  <text x="730" y="500" class="c">It moves at most half the height difference, so the two</text>
+  <text x="730" y="522" class="c">cells level out instead of sloshing back and forth.</text>
+  <text x="730" y="544" class="c">Every cell does this each step → water follows the terrain</text>
+  <text x="730" y="566" class="c">downhill, pools in hollows, and leaves at the edges.</text>
+</svg>

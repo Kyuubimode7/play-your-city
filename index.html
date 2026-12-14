@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Play Your City – voxel inspector</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #cfd8dc; font: 13px system-ui, sans-serif; }
+    /* ---------- Minecraft-style chrome ---------- */
+    .mcfont, .mcbtn, .mcpanel, #title, #rainVal, #slotLabel { font-family: 'Courier New', ui-monospace, monospace; font-weight: bold; }
+    .mcbar { position: absolute; left: 0; right: 0; z-index: 5; display: flex; align-items: center; box-sizing: border-box; padding: 0 12px;
+      background: #2f2f2f; user-select: none; }
+    #topbar { top: 0; height: 50px; justify-content: space-between; border-bottom: 3px solid #000; box-shadow: inset 0 -3px #0006; }
+    #bottombar { bottom: 0; height: 80px; justify-content: space-between; border-top: 3px solid #000; box-shadow: inset 0 3px #ffffff22; }
+    #title { font-size: 26px; letter-spacing: 2px; color: #fff; text-shadow: 3px 3px 0 #3f3f3f, -1px -1px 0 #000, 1px 1px 0 #000; }
+    .mcbtn { background: #8b8b8b; color: #fff; font-size: 14px; padding: 6px 12px; border: 2px solid #000; border-radius: 0; cursor: pointer;
+      box-shadow: inset 2px 2px #c6c6c6, inset -2px -2px #555; text-shadow: 2px 2px #3f3f3f; }
+    .mcbtn:hover:not(:disabled) { background: #7d8bc8; box-shadow: inset 2px 2px #b4bff0, inset -2px -2px #48548a; }
+    .mcbtn:active:not(:disabled) { box-shadow: inset -2px -2px #c6c6c6, inset 2px 2px #555; }
+    .mcbtn:disabled { background: #2c2c2c; color: #8a8a8a; box-shadow: none; text-shadow: none; cursor: default; }
+    .mcbtn.icon { width: 44px; height: 44px; padding: 6px; }
+    .mcbtn.icon svg { width: 100%; height: 100%; display: block; }
+    .mcpanel { background: #c6c6c6; color: #3f3f3f; border: 2px solid #000; box-shadow: inset 3px 3px #fff, inset -3px -3px #555; padding: 12px 14px; font-size: 13px; }
+    .panelTitle { font-size: 15px; margin-bottom: 8px; color: #3f3f3f; }
+    .dropWrap { position: relative; }
+    #topRight { display: flex; align-items: center; gap: 8px; }
+    #planBtn { width: 38px; height: 34px; padding: 4px; }
+    .mcbtn.on { background: #5d9e3a; box-shadow: inset 2px 2px #8fd16a, inset -2px -2px #355e1f; }
+    .msg { margin-top: 6px; max-width: 300px; font-weight: normal; font-family: system-ui, sans-serif; }
+    .drop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; min-width: 320px; }
+    .drop.up { top: auto; bottom: calc(100% + 14px); min-width: 280px; }
+    .drop label { display: flex; align-items: center; gap: 8px; }
+    .slotRow { display: flex; align-items: center; gap: 6px; margin: 4px 0; }
+    .slotRow .mcbtn { padding: 3px 8px; font-size: 12px; }
+    .slotName { width: 16px; font-size: 15px; }
+    .slotDesc { flex: 1; min-width: 150px; font-size: 12px; font-weight: normal; font-family: system-ui, sans-serif; }
+    body.static #setDefault { display: none !important; } /* published site: load only */
+    #saveMsg { margin-top: 6px; max-width: 300px; font-weight: normal; font-family: system-ui, sans-serif; }
+    #simInfo { white-space: pre; margin-top: 8px; font: 12px ui-monospace, monospace; color: #3f3f3f; }
+    /* slider: a dark slot with a stone-button knob */
+    .mcslider { -webkit-appearance: none; appearance: none; height: 24px; background: linear-gradient(to right, #3f7fdc 0 var(--fill, 0%), #2a2a2a var(--fill, 0%)); border: 2px solid #000; box-shadow: inset 2px 2px #111, inset -2px -2px #555; margin: 0; cursor: pointer; }
+    .mcslider::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 28px; background: #8b8b8b; border: 2px solid #000; box-shadow: inset 2px 2px #c6c6c6, inset -2px -2px #555; }
+    .mcslider::-moz-range-thumb { width: 10px; height: 24px; background: #8b8b8b; border: 2px solid #000; border-radius: 0; box-shadow: inset 2px 2px #c6c6c6, inset -2px -2px #555; }
+    #rain { width: 180px; }
+    #rainCtl { display: flex; align-items: center; gap: 10px; }
+    .rainIcon { width: 36px; height: 36px; image-rendering: pixelated; filter: drop-shadow(2px 2px 0 #0008); }
+    .sliderBox { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    #rainVal { color: #fff; font-size: 13px; text-shadow: 2px 2px #3f3f3f; }
+    .askBack { position: fixed; inset: 0; background: #0006; display: flex; align-items: center; justify-content: center; z-index: 100; }
+    .askBox { background: #c6c6c6; color: #3f3f3f; border: 2px solid #000; box-shadow: inset 3px 3px #fff, inset -3px -3px #555; padding: 16px 18px; max-width: 360px; font-family: 'Courier New', monospace; font-weight: bold; }
+    .askMsg { white-space: pre-line; margin-bottom: 12px; line-height: 1.4; }
+    .askBtns { display: flex; justify-content: flex-end; gap: 6px; }
+    .askBtns button { background: #8b8b8b; color: #fff; border: 2px solid #000; box-shadow: inset 2px 2px #c6c6c6, inset -2px -2px #555; text-shadow: 2px 2px #3f3f3f; font: bold 13px 'Courier New', monospace; padding: 5px 12px; cursor: pointer; }
+    .askBtns .yes { background: #5d9e3a; box-shadow: inset 2px 2px #8fd16a, inset -2px -2px #355e1f; }
+    /* hotbar + undo/redo sit inside the footer */
+    #hotbar, #history { display: flex; gap: 4px; padding: 5px; background: rgba(0,0,0,.55); border: 2px solid #000; }
+    #hotbar { position: absolute; left: 50%; transform: translateX(-50%); }
+    #hotbar.off { opacity: .45; }
+    #history .slot { width: 46px; height: 46px; padding: 8px; }
+    .slot { position: relative; width: 52px; height: 52px; padding: 6px; background: #8b8b8b; border: 3px solid; border-color: #c6c6c6 #555 #555 #c6c6c6; cursor: pointer; display: flex; align-items: center; justify-content: center; box-sizing: content-box; }
+    #hotbar .slot, #history .slot { box-sizing: border-box; }
+    .slot svg { width: 100%; height: 100%; image-rendering: pixelated; }
+    .slot.on { outline: 3px solid #fff; outline-offset: 1px; z-index: 1; }
+    #slotLabel { position: absolute; bottom: 100px; left: 50%; transform: translateX(-50%); color: #fff; font-size: 15px; text-shadow: 2px 2px 0 #222, 0 0 6px #0008; pointer-events: none; opacity: 0; z-index: 6; }
+    #slotLabel.fade { animation: fade 1.8s ease-out forwards; }
+    @keyframes fade { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+    /* phone mode: view only (no editing, no saves) */
+    body.phone #hotbar, body.phone #history, body.phone #slotLabel, body.phone #savesWrap { display: none !important; }
+    body.phone #title { font-size: 20px; }
+    body.phone #bottombar { height: 64px; justify-content: flex-end; }
+    body.phone #rain { width: 150px; }
+  </style>
+</head>
+<body>
+  <!-- header: title (left), saves (right) -->
+  <header id="topbar" class="mcbar">
+    <div id="title">PLAY YOUR CITY</div>
+    <div id="topRight">
+    <button id="planBtn" class="mcbtn icon" title="Plan view (P)">
+      <svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#e0e0e0" d="M1 1h14v14H1z"/><path fill="#6fae4a" d="M2 2h5v5H2z"/><path fill="#8a6a43" d="M9 2h5v3H9z"/><path fill="#9a9a9a" d="M2 8h12v2H2zM7 2h2v12H7z"/><path fill="#c9c2b0" d="M9 11h5v3H9zM10 6h4v2h-4z"/><path fill="#5aa0ff" d="M3 11h3v3H3z"/></svg>
+    </button>
+    <div class="dropWrap" id="viewsWrap">
+      <button id="viewsBtn" class="mcbtn">Views ▾</button>
+      <div id="viewsPanel" class="mcpanel drop" style="display:none">
+        <div class="panelTitle">Camera views</div>
+        <div id="viewSlots"></div>
+        <div id="viewMsg" class="msg"></div>
+      </div>
+    </div>
+    <div class="dropWrap" id="savesWrap">
+      <button id="worldBtn" class="mcbtn">Saves ▾</button>
+      <div id="worldPanel" class="mcpanel drop" style="display:none">
+        <div class="panelTitle">World saves</div>
+        <div id="slots"></div>
+        <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+          <button id="setDefault" class="mcbtn" title="Bake the current world into the starting world">Set as default</button>
+          <button id="resetWorld" class="mcbtn">Reset to default</button>
+        </div>
+        <div id="saveMsg"></div>
+      </div>
+    </div>
+    </div>
+  </header>
+
+  <div id="slotLabel"></div>
+
+  <!-- footer: undo/redo (left), hotbar (centre), rain + settings (right) -->
+  <footer id="bottombar" class="mcbar">
+    <div id="history"></div>
+    <div id="hotbar"></div>
+    <div id="rainCtl">
+      <svg class="rainIcon" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#e8e8e8" d="M4 3h5v1H4zM3 4h8v1H3zM2 5h11v1H2zM1 6h14v3H1zM2 9h12v1H2z"/><path fill="#b8c0c8" d="M2 8h12v1H2z"/><path fill="#5aa0ff" d="M3 11h1v2H3zM7 11h1v2H7zM11 11h1v2h-1zM5 13h1v2H5zM9 13h1v2H9zM13 12h1v2h-1z"/></svg>
+      <div class="sliderBox"><input id="rain" class="mcslider" type="range" min="0" max="200" value="0" /><span id="rainVal"></span></div>
+      <div class="dropWrap">
+        <button id="settingsBtn" class="mcbtn icon" title="Settings">
+          <svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#e0e0e0" d="M7 1h2v2H7zM7 13h2v2H7zM1 7h2v2H1zM13 7h2v2h-2zM3 3h2v2H3zM11 3h2v2h-2zM3 11h2v2H3zM11 11h2v2h-2zM5 3h6v1H5zM5 12h6v1H5zM3 5h1v6H3zM12 5h1v6h-1zM4 4h8v8H4z"/><path fill="#7a7a7a" d="M6 6h4v4H6z"/><path fill="#4a4a4a" d="M7 7h2v2H7z"/></svg>
+        </button>
+        <div id="settingsPanel" class="mcpanel drop up" style="display:none">
+          <div class="panelTitle">Settings</div>
+          <label>Sim speed <input id="speed" class="mcslider" type="range" min="1" max="40" value="10" /> <span id="speedVal"></span></label>
+          <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
+            <button id="reset" class="mcbtn" title="Clear all water">Reset water</button>
+            <button id="sound" class="mcbtn">Sound: ON</button>
+            <button id="skyBtn" class="mcbtn" title="Animated sky (turn off if panning feels slow)">Sky: ON</button>
+            <button id="statsBtn" class="mcbtn">Show stats ▾</button>
+          </div>
+          <div id="simInfo" style="display:none"></div>
+        </div>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
